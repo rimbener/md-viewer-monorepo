@@ -9,6 +9,7 @@ function renderSearch(): HTMLInputElement {
       count={0}
       active={0}
       capped={false}
+      isFindVisible
       onQuery={() => {}}
       onActive={() => {}}
     />,

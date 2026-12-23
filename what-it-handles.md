@@ -277,7 +277,8 @@ document. From left to right: the menu button, the file name, then two toggle
 buttons: Find and replace (search icon) shows or hides the Find and Replace
 row, and Toolbar shows or hides the tools row. Both start on, and the app
 remembers them for the next launch. Command-F shows a hidden Find row and
-focuses the field; Command-G shows it and focuses Replace. Command-S and the
+focuses the field, or hides the row when it is open; Command-G shows it and
+focuses Replace. Command-S and the
 other shortcuts work while the tools are hidden. The tools row under it, in the document
 column, holds buttons only, in this order: History, the Gherkin
 toggle when it applies, Font, Line length, Font size, Zoom, Theme, and last
@@ -316,10 +317,11 @@ changes the source. Command-G, or Control-G off the Mac,
 focuses the Replace field instead of the browser find-next. If the editor is
 hidden, it opens the editor beside the preview first. Replace one changes the
 current hit and moves to the next one. Return in the Replace field does the
-same. Replace all changes every hit in the source. Each replace is one Undo
-step.
-Command-F, or Control-F off the Mac, focuses the field instead of the browser's
-own find.
+same. Replace all changes every hit in the source. Command-Return, or
+Control-Return off the Mac, in the Replace field does the same. Each replace
+is one Undo step.
+Command-F, or Control-F off the Mac, shows or hides the Find row instead of
+the browser's own find. When it shows the row, it focuses the field.
 Previous and Next move through the hits, and the view scrolls to the current
 hit. Return in the field does the same as Next and keeps the focus. Up and Down in the field do
 the same as Previous and Next. A different file clears the field. The field

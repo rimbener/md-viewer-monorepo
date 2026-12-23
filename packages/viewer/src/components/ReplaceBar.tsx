@@ -5,6 +5,7 @@ import '@m3e/icons/outlined/find_replace';
 import { useEffect, useRef, type CSSProperties } from 'react';
 
 import { M3eFormField, M3eIcon, M3eIconButton } from '../m3e';
+import { isCommand } from '../shortcuts';
 import { findFieldStyle } from './DocumentSearch';
 import { Tooltip, useControlId } from './Tooltip';
 
@@ -60,8 +61,13 @@ export function ReplaceBar({
           disabled={disabled}
           onChange={event => onValue(event.target.value)}
           onKeyDown={event => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
+            if (event.key !== 'Enter') {
+              return;
+            }
+            event.preventDefault();
+            if (isCommand(event)) {
+              onReplaceAll();
+            } else {
               onReplaceOne();
             }
           }}
@@ -91,11 +97,11 @@ export function ReplaceBar({
       </M3eFormField>
       <Tooltip
         controlId={replaceOneId}
-        text="Replaces the current match (Return in the field)"
+        text="Replaces the current match (Enter)"
       />
       <Tooltip
         controlId={replaceAllId}
-        text="Replaces every match in the source"
+        text="Replaces every match in the source (Cmd+Enter)"
       />
     </>
   );

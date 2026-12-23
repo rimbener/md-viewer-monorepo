@@ -456,7 +456,7 @@ export function DocumentPanel({
             </M3eToolbar>
           </div>
         ) : null}
-        {/* Hidden, not removed: Command-F shows it and the field takes the focus. */}
+        {/* Hidden, not removed: Command-F can show it and the field takes the focus. */}
         <div
           style={
             isFindVisible
@@ -469,6 +469,7 @@ export function DocumentPanel({
             count={find.count}
             active={find.active}
             capped={find.capped}
+            isFindVisible={isFindVisible}
             onQuery={find.setQuery}
             onActive={find.setActive}
           />

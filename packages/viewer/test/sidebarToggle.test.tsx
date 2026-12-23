@@ -2,7 +2,7 @@
  * Hiding and showing the file tree, and remembering the choice.
  */
 
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 
 import {
   createFakePlatform,
@@ -174,8 +174,12 @@ describe('on a narrow window', () => {
   it('closes the drawer before Command-F focuses Find', async () => {
     storeSession('/notes', '/notes/notes.md');
     await openDrawer();
+    await press(screen.getByRole('button', { name: 'Find and replace' }));
 
-    fireEvent.keyDown(window, { key: 'f', metaKey: true });
+    await act(async () => {
+      fireEvent.keyDown(window, { key: 'f', metaKey: true });
+      await new Promise(resolve => setTimeout(resolve));
+    });
     await settle();
 
     expect(drawer().start).toBe(false);

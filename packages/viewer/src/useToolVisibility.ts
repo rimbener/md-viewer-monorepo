@@ -32,14 +32,11 @@ export function useToolVisibility() {
   );
   const showFind = useCallback(() => chooseFind(true), [chooseFind]);
 
-  // A hidden find row shows first; the field's own handler then focuses it.
+  // The field handler must run after the row has shown or hidden.
   useShortcut(
     'f',
     () => {
-      if (isFindVisible) {
-        return false;
-      }
-      showFind();
+      chooseFind(!isFindVisible);
       return new Promise(resolve => setTimeout(resolve));
     },
     { withShift: true, first: true },

@@ -74,6 +74,14 @@ it('opens with the tools hidden when that was stored', async () => {
   expect(document.querySelector('m3e-toolbar')).toBeNull();
 });
 
+async function pressFind(): Promise<void> {
+  await act(async () => {
+    fireEvent.keyDown(window, { key: 'f', metaKey: true });
+    await new Promise(resolve => setTimeout(resolve));
+  });
+  await settle();
+}
+
 it('hides the find row, and Command-F shows it with the focus', async () => {
   await renderApp();
 
@@ -81,14 +89,21 @@ it('hides the find row, and Command-F shows it with the focus', async () => {
   expect(findRow().style.display).toBe('none');
   expect(window.localStorage.getItem('mdviewer.findVisible')).toBe('false');
 
-  await act(async () => {
-    fireEvent.keyDown(window, { key: 'f', metaKey: true });
-    await new Promise(resolve => setTimeout(resolve));
-  });
-  await settle();
+  await pressFind();
 
   expect(findRow().style.display).not.toBe('none');
   expect(findField()).toHaveFocus();
+});
+
+it('hides an open find row on Command-F', async () => {
+  await renderApp();
+  findField().focus();
+
+  await pressFind();
+
+  expect(findRow().style.display).toBe('none');
+  expect(window.localStorage.getItem('mdviewer.findVisible')).toBe('false');
+  expect(findField()).not.toHaveFocus();
 });
 
 it('shows a hidden find row for Command-G and focuses Replace', async () => {

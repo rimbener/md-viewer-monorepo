@@ -116,6 +116,21 @@ it('replaces every hit', async () => {
   expect(screen.getByRole('button', { name: 'Replace all' })).toBeDisabled();
 });
 
+it.each([
+  ['Command', { metaKey: true }],
+  ['Control', { ctrlKey: true }],
+])(
+  'replaces every hit on %s-Return in the replace field',
+  async (_name, modifier) => {
+    await openWith('alpha', 'beta');
+
+    fireEvent.keyDown(replaceField(), { key: 'Enter', ...modifier });
+
+    expect(source()).toHaveValue('beta one\nbeta two\nbeta three');
+    expect(screen.getByLabelText('No matches')).toBeInTheDocument();
+  },
+);
+
 it('undoes a replace all in one step', async () => {
   const user = await openWith('alpha', 'beta');
   await user.click(screen.getByRole('button', { name: 'Replace all' }));

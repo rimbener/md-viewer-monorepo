@@ -12,6 +12,7 @@ it('keeps the field focused after Return', async () => {
       count={2}
       active={0}
       capped={false}
+      isFindVisible
       onQuery={() => {}}
       onActive={onActive}
     />,

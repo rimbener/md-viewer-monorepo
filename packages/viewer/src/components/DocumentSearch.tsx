@@ -3,7 +3,12 @@ import '@m3e/icons/outlined/keyboard_arrow_down';
 import '@m3e/icons/outlined/keyboard_arrow_up';
 import '@m3e/icons/outlined/search';
 
-import { useRef, type CSSProperties, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react';
 
 import { stepActive } from '../findSession';
 import { M3eFormField, M3eIcon, M3eIconButton } from '../m3e';
@@ -15,6 +20,7 @@ type DocumentSearchProps = {
   count: number;
   active: number;
   capped: boolean;
+  isFindVisible: boolean;
   onQuery: (query: string) => void;
   onActive: (index: number) => void;
 };
@@ -25,6 +31,7 @@ export function DocumentSearch({
   count,
   active,
   capped,
+  isFindVisible,
   onQuery,
   onActive,
 }: DocumentSearchProps) {
@@ -33,11 +40,20 @@ export function DocumentSearch({
   useShortcut(
     'f',
     () => {
+      if (!isFindVisible) {
+        return false;
+      }
       fieldRef.current?.focus();
       fieldRef.current?.select();
     },
     { withShift: true },
   );
+
+  useEffect(() => {
+    if (!isFindVisible) {
+      fieldRef.current?.blur();
+    }
+  }, [isFindVisible]);
 
   const go = (direction: number) => {
     if (count > 0) {
