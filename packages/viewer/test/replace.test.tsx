@@ -2,10 +2,15 @@
  * Replacing find hits in the markdown source.
  */
 
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { createFakePlatform, renderViewer, storeSession } from './fakePlatform';
+import {
+  createFakePlatform,
+  renderViewer,
+  settle,
+  storeSession,
+} from './fakePlatform';
 
 const SOURCE = 'alpha one\nalpha two\nalpha three';
 
@@ -36,6 +41,16 @@ function replaceField(): HTMLInputElement {
 
 function pressReplace(): boolean {
   return fireEvent.keyDown(window, { key: 'g', metaKey: true });
+}
+
+async function pressReplaceToggle(): Promise<boolean> {
+  let isDefault = true;
+  await act(async () => {
+    isDefault = fireEvent.keyDown(window, { key: 'r', metaKey: true });
+    await new Promise(resolve => setTimeout(resolve));
+  });
+  await settle();
+  return isDefault;
 }
 
 async function openWith(query: string, replacement: string) {
@@ -75,6 +90,31 @@ it('focuses the replace field on Command-G from the find field', async () => {
 
   pressReplace();
 
+  expect(replaceField()).toHaveFocus();
+});
+
+it('opens the split and focuses the replace field on Command-R', async () => {
+  await renderApp();
+  await pressReplaceToggle();
+
+  const isDefault = await pressReplaceToggle();
+
+  // The browser would reload the page and lose the edits.
+  expect(isDefault).toBe(false);
+  expect(source()).toBeInTheDocument();
+  expect(replaceField()).toBeEnabled();
+  expect(replaceField()).toHaveFocus();
+});
+
+it('moves from Find to Replace on Command-R, and opens the split', async () => {
+  const user = userEvent.setup();
+  await renderApp();
+  await user.click(findField());
+
+  await pressReplaceToggle();
+
+  expect(source()).toBeInTheDocument();
+  expect(replaceField()).toBeEnabled();
   expect(replaceField()).toHaveFocus();
 });
 

@@ -188,6 +188,23 @@ describe('on a narrow window', () => {
     );
   });
 
+  it('closes the drawer before Command-R focuses Replace', async () => {
+    storeSession('/notes', '/notes/notes.md');
+    await openDrawer();
+    await press(screen.getByRole('button', { name: 'Find and replace' }));
+
+    await act(async () => {
+      fireEvent.keyDown(window, { key: 'r', metaKey: true });
+      await new Promise(resolve => setTimeout(resolve));
+    });
+    await settle();
+
+    expect(drawer().start).toBe(false);
+    expect(document.activeElement).toBe(
+      screen.getByRole('textbox', { name: 'Replace with' }),
+    );
+  });
+
   it('closes the drawer after a file is picked, without keeping it', async () => {
     await openDrawer();
 

@@ -75,8 +75,16 @@ it('opens with the tools hidden when that was stored', async () => {
 });
 
 async function pressFind(): Promise<void> {
+  await pressFindKey('f');
+}
+
+async function pressReplace(): Promise<void> {
+  await pressFindKey('r');
+}
+
+async function pressFindKey(key: string): Promise<void> {
   await act(async () => {
-    fireEvent.keyDown(window, { key: 'f', metaKey: true });
+    fireEvent.keyDown(window, { key, metaKey: true });
     await new Promise(resolve => setTimeout(resolve));
   });
   await settle();
@@ -117,4 +125,52 @@ it('shows a hidden find row for Command-G and focuses Replace', async () => {
 
   expect(findRow().style.display).not.toBe('none');
   expect(screen.getByRole('textbox', { name: 'Replace with' })).toHaveFocus();
+});
+
+it('hides the find row, and Command-R shows it with Replace focused', async () => {
+  await renderApp();
+
+  await press(toggle('Find and replace'));
+  expect(findRow().style.display).toBe('none');
+
+  await pressReplace();
+
+  expect(findRow().style.display).not.toBe('none');
+  expect(screen.getByRole('textbox', { name: 'Replace with' })).toHaveFocus();
+});
+
+it('hides an open find row on Command-R', async () => {
+  await renderApp();
+  screen.getByRole('textbox', { name: 'Replace with' }).focus();
+
+  await pressReplace();
+
+  expect(findRow().style.display).toBe('none');
+  expect(window.localStorage.getItem('mdviewer.findVisible')).toBe('false');
+  expect(
+    screen.getByRole('textbox', { name: 'Replace with', hidden: true }),
+  ).not.toHaveFocus();
+});
+
+it('moves from Find to Replace on Command-R, and keeps the row', async () => {
+  await renderApp();
+  fireEvent.keyDown(window, { key: 'g', metaKey: true });
+  await settle();
+  findField().focus();
+
+  await pressReplace();
+
+  expect(findRow().style.display).not.toBe('none');
+  expect(screen.getByRole('textbox', { name: 'Replace with' })).toHaveFocus();
+});
+
+it('moves from Replace to Find on Command-F, and keeps the row', async () => {
+  await renderApp();
+  fireEvent.keyDown(window, { key: 'g', metaKey: true });
+  await settle();
+
+  await pressFind();
+
+  expect(findRow().style.display).not.toBe('none');
+  expect(findField()).toHaveFocus();
 });

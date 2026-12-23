@@ -71,22 +71,21 @@ export function useDrawer() {
     }
   }, [setIsSidebarVisible]);
 
+  const closeModalForFind = useCallback(() => {
+    const drawer = drawerRef.current;
+    if (drawer === null || !drawer.start || !isDrawerModal()) {
+      return false;
+    }
+    // An open modal drawer makes the document inert, so the find field
+    // cannot take the focus until the drawer has closed.
+    setIsSidebarVisible(false);
+    drawer.start = false;
+    return drawer.updateComplete;
+  }, [setIsSidebarVisible]);
+
   useShortcut('b', toggleSidebar);
-  useShortcut(
-    'f',
-    () => {
-      const drawer = drawerRef.current;
-      if (drawer === null || !drawer.start || !isDrawerModal()) {
-        return false;
-      }
-      // An open modal drawer makes the document inert, so the find field
-      // cannot take the focus until the drawer has closed.
-      setIsSidebarVisible(false);
-      drawer.start = false;
-      return drawer.updateComplete;
-    },
-    { withShift: true, first: true },
-  );
+  useShortcut('f', closeModalForFind, { withShift: true, first: true });
+  useShortcut('r', closeModalForFind, { first: true });
 
   return {
     isSidebarVisible,

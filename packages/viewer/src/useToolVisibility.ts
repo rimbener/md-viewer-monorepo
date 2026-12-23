@@ -32,15 +32,32 @@ export function useToolVisibility() {
   );
   const showFind = useCallback(() => chooseFind(true), [chooseFind]);
 
-  // The field handler must run after the row has shown or hidden.
-  useShortcut(
-    'f',
-    () => {
-      chooseFind(!isFindVisible);
-      return new Promise(resolve => setTimeout(resolve));
+  const toggleFindSoon = useCallback(() => {
+    chooseFind(!isFindVisible);
+    return new Promise(resolve => setTimeout(resolve));
+  }, [chooseFind, isFindVisible]);
+
+  // The other field keeps the row open, so the shortcut can move the focus.
+  const toggleFindUnless = useCallback(
+    (label: string) => () => {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        active.getAttribute('aria-label') === label
+      ) {
+        return;
+      }
+      return toggleFindSoon();
     },
-    { withShift: true, first: true },
+    [toggleFindSoon],
   );
+
+  // The field handler must run after the row has shown or hidden.
+  useShortcut('f', toggleFindUnless('Replace with'), {
+    withShift: true,
+    first: true,
+  });
+  useShortcut('r', toggleFindUnless('Find in document'), { first: true });
 
   return {
     isToolbarVisible,

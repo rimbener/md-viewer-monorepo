@@ -10,9 +10,10 @@ import { findFieldStyle } from './DocumentSearch';
 import { Tooltip, useControlId } from './Tooltip';
 
 type ReplaceBarProps = {
-  /** Above 0 when Command-G asked for the field; reset with `onFocused`. */
+  /** Above 0 when Command-G or Command-R asked for the field; reset with `onFocused`. */
   focusKey: number;
   onFocused: () => void;
+  isFindVisible: boolean;
   value: string;
   /** The editor is hidden, or the document cannot be edited. */
   disabled: boolean;
@@ -26,6 +27,7 @@ type ReplaceBarProps = {
 export function ReplaceBar({
   focusKey,
   onFocused,
+  isFindVisible,
   value,
   disabled,
   canReplace,
@@ -44,6 +46,12 @@ export function ReplaceBar({
       onFocused();
     }
   }, [focusKey, onFocused]);
+
+  useEffect(() => {
+    if (!isFindVisible) {
+      fieldRef.current?.blur();
+    }
+  }, [isFindVisible]);
 
   return (
     <>

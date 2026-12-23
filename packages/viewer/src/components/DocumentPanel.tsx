@@ -210,13 +210,16 @@ export function DocumentPanel({
   const { focusReplace } = find;
 
   // Replace works on the source, so asking for it from the preview opens the split.
-  const openReplace = useCallback(() => {
+  const focusReplaceField = useCallback(() => {
     if (editorMode === 'preview') {
       chooseEditorMode('split');
     }
-    onShowFind();
     focusReplace();
-  }, [editorMode, chooseEditorMode, onShowFind, focusReplace]);
+  }, [editorMode, chooseEditorMode, focusReplace]);
+  const openReplace = useCallback(() => {
+    onShowFind();
+    focusReplaceField();
+  }, [onShowFind, focusReplaceField]);
 
   // A document too large to parse is shown as plain text, and editing it would
   // reparse nothing — so the source pane has nothing to offer there.
@@ -225,6 +228,17 @@ export function DocumentPanel({
   useShortcut('s', isEditing && session.canSave ? session.save : null);
   useShortcut('e', canEdit ? toggleEditor : null);
   useShortcut('g', canEdit ? openReplace : null);
+  useShortcut(
+    'r',
+    canEdit
+      ? () => {
+          if (!isFindVisible) {
+            return false;
+          }
+          focusReplaceField();
+        }
+      : null,
+  );
 
   const isGherkin = path !== null && gherkinPath === path;
 
@@ -476,6 +490,7 @@ export function DocumentPanel({
           <ReplaceBar
             focusKey={find.replaceFocusKey}
             onFocused={find.replaceFocused}
+            isFindVisible={isFindVisible}
             value={find.replacement}
             // Replace changes the source, so it works only while the editor shows.
             disabled={!canEdit || !findsInSource}
