@@ -50,6 +50,17 @@ export interface Platform {
   forgetOpenedFile(): void;
   /** Opens a document by URL. Absent where that is not offered. */
   openUrl?: (url: string) => void;
+  /**
+   * Calls `ask` when the person closes the window. True closes it. False
+   * keeps it open. The host waits for the answer. Absent where the host
+   * cannot wait.
+   */
+  confirmWindowClose?(ask: () => boolean | Promise<boolean>): () => void;
+  /**
+   * Shows the host's own leave prompt while `shouldWarn` is true. A browser
+   * tab cannot wait for a dialog in the page. Absent where the host waits.
+   */
+  warnOnLeave?(shouldWarn: () => boolean): () => void;
   /** Something an `<img>` loads, for an absolute path or a URL. */
   imageSource(pathOrUrl: string): Promise<string>;
   openLink(href: string): void;

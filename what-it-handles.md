@@ -239,6 +239,11 @@ off the Mac, does the same. The desktop app writes
 through the file system. The web app asks the browser for write access on the
 first save.
 
+Closing the window always asks. When a buffer differs from its file, the
+dialog names those files. Close drops any unsaved edits and closes the
+window. Cancel, Escape or a click outside keeps the window and the edits.
+On the web, the browser shows its own prompt instead.
+
 Undo and Redo sit to the right of Save, as two joined icon buttons. Back and
 Next in History look the same. Font is an outlined button with the font name.
 Line length, Font size and Zoom each have −, the value and +: pressing the value resets it, and

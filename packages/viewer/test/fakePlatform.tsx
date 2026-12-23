@@ -32,6 +32,8 @@ export type FakePlatform = MockedPlatform & {
   changeFile(path: string): void;
   /** Hands the app a file from outside, as Finder or a link would. */
   openFromOutside(path: string): void;
+  /** Asks to close the window. True when the close goes ahead. */
+  requestClose(): boolean | Promise<boolean>;
 };
 
 export function createFakePlatform(
@@ -40,6 +42,7 @@ export function createFakePlatform(
 ): FakePlatform {
   const watchers = new Map<string, Set<() => void>>();
   const openers = new Set<(path: string) => void>();
+  let askClose: (() => boolean | Promise<boolean>) | null = null;
 
   const platform: FakePlatform = {
     canOpenFolders: true,
@@ -97,11 +100,23 @@ export function createFakePlatform(
     openUrl: undefined as never,
     imageSource: vi.fn(async (pathOrUrl: string) => pathOrUrl),
     openLink: vi.fn(),
+    confirmWindowClose: vi.fn((ask: () => boolean | Promise<boolean>) => {
+      askClose = ask;
+      return () => {
+        if (askClose === ask) {
+          askClose = null;
+        }
+      };
+    }),
+    warnOnLeave: vi.fn(() => () => {}),
     changeFile(path) {
       watchers.get(path)?.forEach(onChange => onChange());
     },
     openFromOutside(path) {
       openers.forEach(onOpen => onOpen(path));
+    },
+    requestClose() {
+      return askClose === null ? true : askClose();
     },
   };
   return platform;

@@ -10,6 +10,7 @@ import {
   reduceDocumentSession,
   renderedOf,
   textOf,
+  unsavedPaths,
 } from './documentSession';
 import { usePlatform } from './platform';
 import { isHttpUrl } from './url';
@@ -183,6 +184,7 @@ export function useDocumentSession(path: string | null) {
     isLoading: state.isLoading,
     error: state.error,
     isDirty: draft !== null,
+    unsavedPaths: unsavedPaths(state),
     diskChanged: diskChangedIn(state),
     isSaving: state.isSaving,
     canSave:

@@ -58,6 +58,11 @@ export function draftOf(state: DocumentSession): string | null {
   return state.path === null ? null : (state.drafts.get(state.path) ?? null);
 }
 
+/** Paths whose buffer differs from the file, in the order they were edited. */
+export function unsavedPaths(state: DocumentSession): readonly string[] {
+  return [...state.drafts.keys()];
+}
+
 function historyOf(state: DocumentSession): EditHistory {
   return state.path === null
     ? emptyEditHistory()

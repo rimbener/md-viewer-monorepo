@@ -46,7 +46,9 @@ import {
 } from '../typography';
 import { DEFAULT_FONT_SIZE, textScaleOf } from '../fontSize';
 import { DEFAULT_ZOOM } from '../zoom';
+import { useConfirmClose } from '../useConfirmClose';
 import { ColorSchemeControl } from './ColorSchemeControl';
+import { ConfirmCloseDialog } from './ConfirmCloseDialog';
 import { ColumnControl } from './ColumnControl';
 import { DocumentSearch } from './DocumentSearch';
 import { Editor } from './Editor';
@@ -188,7 +190,9 @@ export function DocumentPanel({
     replace: replaceText,
     undo,
     redo,
+    unsavedPaths,
   } = session;
+  const confirmClose = useConfirmClose(unsavedPaths);
 
   // Find goes where the editor is: the source whenever it shows, else the preview.
   const findsInSource =
@@ -306,6 +310,14 @@ export function DocumentPanel({
     ...styles.header,
     borderBottomColor: theme.border,
   };
+  const closeDialog =
+    confirmClose.files === null ? null : (
+      <ConfirmCloseDialog
+        files={confirmClose.files}
+        onStay={confirmClose.stay}
+        onClose={confirmClose.close}
+      />
+    );
 
   if (file === null) {
     return (
@@ -323,6 +335,7 @@ export function DocumentPanel({
               : 'Show the sidebar to select a markdown file.'}
           </span>
         </div>
+        {closeDialog}
       </main>
     );
   }
@@ -508,6 +521,7 @@ export function DocumentPanel({
           document
         )}
       </FindProvider>
+      {closeDialog}
     </main>
   );
 }

@@ -17,6 +17,7 @@ import type {
 } from '@md-viewer/viewer/platform';
 
 import type { Saf, SafFolder, SafShared } from './saf';
+import { confirmWindowClose } from './windowClose';
 
 /** How often an open file is checked for a change. */
 const WATCH_INTERVAL_MS = 1000;
@@ -273,5 +274,7 @@ export function createAndroidPlatform(saf: Saf): Platform {
     openLink(href) {
       openUrl(href).catch(() => {});
     },
+
+    confirmWindowClose,
   };
 }

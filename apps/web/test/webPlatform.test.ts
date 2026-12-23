@@ -218,6 +218,26 @@ describe('documents by URL', () => {
     ).rejects.toThrow('404 Not Found');
   });
 
+  it('asks the browser to confirm leaving while a buffer is unsaved', () => {
+    const platform = createWebPlatform();
+    let warn = false;
+    const stop = platform.warnOnLeave?.(() => warn);
+
+    const stay = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(stay);
+    expect(stay.defaultPrevented).toBe(false);
+
+    warn = true;
+    const leave = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(leave);
+    expect(leave.defaultPrevented).toBe(true);
+
+    stop?.();
+    const after = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(after);
+    expect(after.defaultPrevented).toBe(false);
+  });
+
   it('passes a URL image through untouched', async () => {
     await expect(
       createWebPlatform().imageSource('https://example.com/a.png'),

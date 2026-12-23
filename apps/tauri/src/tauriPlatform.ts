@@ -20,6 +20,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import type { Platform } from '@md-viewer/viewer/platform';
 
 import { toNativePath, toViewerPath } from './paths';
+import { confirmWindowClose } from './windowClose';
 
 /** Ties an async subscription to a synchronous stop. */
 function stopLater(start: Promise<() => void>): () => void {
@@ -115,5 +116,7 @@ export function createTauriPlatform(): Platform {
     openLink(href) {
       openUrl(href).catch(() => {});
     },
+
+    confirmWindowClose,
   };
 }

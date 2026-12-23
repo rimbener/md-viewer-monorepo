@@ -5,6 +5,7 @@
   "windows": ["main", "document-*"],
   "permissions": [
     "core:default",
+    "core:window:allow-destroy",
     "dialog:allow-open",
     "opener:allow-open-url",
     "opener:allow-default-urls",

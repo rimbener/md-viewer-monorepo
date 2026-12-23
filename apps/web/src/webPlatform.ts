@@ -297,5 +297,17 @@ export function createWebPlatform(): Platform {
     openLink(href) {
       window.open(href, '_blank', 'noopener,noreferrer');
     },
+
+    warnOnLeave(shouldWarn) {
+      const onLeave = (event: BeforeUnloadEvent) => {
+        if (!shouldWarn()) {
+          return;
+        }
+        event.preventDefault();
+        event.returnValue = '';
+      };
+      window.addEventListener('beforeunload', onLeave);
+      return () => window.removeEventListener('beforeunload', onLeave);
+    },
   };
 }
