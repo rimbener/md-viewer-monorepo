@@ -19,7 +19,9 @@
     "test": "vitest run",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "bootstrap": "pnpm install && pnpm typecheck && pnpm format && pnpm test",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "^9.35.0",
@@ -33,6 +35,7 @@
     "eslint": "^9.35.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^16.3.0",
+    "husky": "^9.1.7",
     "jsdom": "^26.1.0",
     "prettier": "^3.6.2",
     "react": "^19.1.1",
